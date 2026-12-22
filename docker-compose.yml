@@ -1,0 +1,67 @@
+name: laatansa_monitoring_laravel
+
+services:
+  db:
+    image: mariadb:10.11
+    container_name: laatansa-monitoring-laravel-db
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: laatansa_monitoring
+      MARIADB_USER: laatansa
+      MARIADB_PASSWORD: laatansa_secret
+      MARIADB_ROOT_PASSWORD: laatansa_root_secret
+    ports:
+      - "3307:3306"
+    volumes:
+      - laatansa_monitoring_laravel_db_data:/var/lib/mysql
+    networks:
+      - laatansa_monitoring_laravel_network
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: laatansa-monitoring-laravel:12
+    container_name: laatansa-monitoring-laravel-app
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      APP_NAME: "Laatansa Monitoring"
+      APP_ENV: production
+      APP_KEY: "base64:tiCMRn+DztMQWXjJHsy1JF1gfUrl6Wpq99c6b8umLOg="
+      APP_DEBUG: "false"
+      APP_URL: "http://127.0.0.1:8001"
+      APP_LOCALE: "id"
+      APP_FALLBACK_LOCALE: "en"
+      BASE_URL: "http://127.0.0.1:8001"
+      LOG_CHANNEL: "stderr"
+      LOG_LEVEL: "info"
+      DB_CONNECTION: "mysql"
+      DB_HOST: "db"
+      DB_PORT: "3306"
+      DB_DATABASE: "laatansa_monitoring"
+      DB_USERNAME: "laatansa"
+      DB_PASSWORD: "laatansa_secret"
+      SESSION_DRIVER: "database"
+      CACHE_STORE: "database"
+      QUEUE_CONNECTION: "database"
+      SEED_ADMIN_PASSWORD: "admin123"
+      SEED_ONLINE_PASSWORD: "online123"
+      SEED_OP_SPANDUK_PASSWORD: "operator123"
+      SEED_OP_STIKER_PASSWORD: "operator123"
+      SEED_OP_A3_PASSWORD: "operator123"
+      SEED_QC_PASSWORD: "qc123"
+    ports:
+      - "8001:8000"
+    networks:
+      - laatansa_monitoring_laravel_network
+
+volumes:
+  laatansa_monitoring_laravel_db_data:
+    name: laatansa_monitoring_laravel_db_data
+
+networks:
+  laatansa_monitoring_laravel_network:
+    name: laatansa_monitoring_laravel_network
+    driver: bridge

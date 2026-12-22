@@ -1,0 +1,9 @@
+# Opsional: gunakan file ini bila document root hosting mengarah ke folder project
+# (bukan ke folder public/). Jika document root sudah diarahkan ke public/,
+# file ini tidak diperlukan dan tidak akan mengganggu.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
